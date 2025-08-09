@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Apps Script API Tester</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1e1e1e; color: #fff; padding: 20px; }
+    h1 { color: #4CAF50; }
+    pre { background: #2d2d2d; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    button { padding: 10px 15px; background: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <h1>Apps Script Dashboard Data Tester</h1>
+  <input type="text" id="apiUrl" placeholder="Paste your Apps Script Web App URL here" style="width: 100%; padding: 8px;" />
+  <br><br>
+  <button onclick="fetchData()">Fetch Dashboard Data</button>
+  <h2>Response:</h2>
+  <pre id="output">No data fetched yet...</pre>
+  <script>
+    async function fetchData() {
+      const url = document.getElementById("apiUrl").value.trim();
+      if (!url) { alert("Please paste your Apps Script Web App URL first."); return; }
+      const fullUrl = url + "?action=getDashboardData";
+      document.getElementById("output").textContent = "Loading...";
+      try {
+        const res = await fetch(fullUrl, { mode: "cors" });
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+        document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("output").textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

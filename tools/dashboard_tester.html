@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Standalone Dashboard Tester</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1e1e1e; color: #fff; padding: 20px; }
+    h1 { color: #4CAF50; }
+    canvas { background: #2d2d2d; border-radius: 8px; padding: 10px; }
+    button { padding: 10px 15px; background: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #45a049; }
+    input { width: 100%; padding: 8px; margin-bottom: 10px; }
+    #chartContainer { display: flex; flex-wrap: wrap; gap: 20px; }
+    .chartBox { flex: 1 1 calc(50% - 20px); }
+  </style>
+</head>
+<body>
+  <h1>Standalone Dashboard Tester</h1>
+  <input type="text" id="apiUrl" placeholder="Paste your Apps Script Web App URL here" />
+  <button onclick="loadDashboard()">Load Dashboard</button>
+  <div id="chartContainer" style="margin-top:20px;">
+    <div class="chartBox">
+      <h3>Payment Delay Distribution</h3>
+      <canvas id="delayChart"></canvas>
+    </div>
+  </div>
+  <script>
+    async function loadDashboard() {
+      const apiUrl = document.getElementById('apiUrl').value.trim();
+      if (!apiUrl) return alert("Please enter your Apps Script Web App URL.");
+      try {
+        const res = await fetch(apiUrl + "?action=getDashboardData", { mode: "cors" });
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+        if (!data.paymentDelayDistribution) throw new Error("Invalid data format");
+        renderDelayChart(data.paymentDelayDistribution);
+      } catch (err) {
+        alert("Error fetching data: " + err.message);
+      }
+    }
+    function renderDelayChart(distribution) {
+      const labels = distribution.map(d => d.name);
+      const days0_5 = distribution.map(d => d.delayedSlabs._0_5_Days);
+      const days6_10 = distribution.map(d => d.delayedSlabs._6_10_Days);
+      const days11_15 = distribution.map(d => d.delayedSlabs._11_15_Days);
+      const days15plus = distribution.map(d => d.delayedSlabs._15_plus_Days);
+      new Chart(document.getElementById('delayChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: '0-5 Days', data: days0_5, backgroundColor: '#FFCA28' },
+            { label: '6-10 Days', data: days6_10, backgroundColor: '#FF7043' },
+            { label: '11-15 Days', data: days11_15, backgroundColor: '#EF5350' },
+            { label: '15+ Days', data: days15plus, backgroundColor: '#B71C1C' }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: '#fff' } },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { ticks: { color: '#fff' } },
+            y: { ticks: { color: '#fff' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
